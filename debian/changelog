@@ -1,10 +1,10 @@
-stacks (0.1.1-1) noble; urgency=medium
+stacks (0.1.1) noble; urgency=medium
 
   * stacks-menu: add a "Buy Me a Coffee" link to the top-bar menu.
 
  -- Amraj Bassi <amraj.bassi@googlemail.com>  Fri, 21 Aug 2026 16:20:00 +0100
 
-stacks (0.1.0-1) noble; urgency=medium
+stacks (0.1.0) noble; urgency=medium
 
   * Initial release.
 
