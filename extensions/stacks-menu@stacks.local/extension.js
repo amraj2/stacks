@@ -8,6 +8,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+const BUY_ME_A_COFFEE_URL = 'https://www.buymeacoffee.com/amraj';
+
 // Matches stacks/config.py's CONFIG_FILE.
 const CONFIG_DIR = GLib.build_filenamev([GLib.get_home_dir(), '.config', 'stacks']);
 const CONFIG_PATH = GLib.build_filenamev([CONFIG_DIR, 'stacks.json']);
@@ -131,6 +133,11 @@ export default class StacksMenuExtension extends Extension {
         const addItem = new PopupMenu.PopupMenuItem('Add Folder…');
         addItem.connect('activate', () => this._addFolder());
         this._menu.addMenuItem(addItem);
+
+        this._menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        const coffeeItem = new PopupMenu.PopupMenuItem('Buy Me a Coffee ☕');
+        coffeeItem.connect('activate', () => this._openCoffeeLink());
+        this._menu.addMenuItem(coffeeItem);
     }
 
     _pinStack(stack) {
@@ -224,6 +231,14 @@ export default class StacksMenuExtension extends Extension {
             });
         } catch (e) {
             this._notifyError(`Add failed: ${e.message}`);
+        }
+    }
+
+    _openCoffeeLink() {
+        try {
+            Gio.AppInfo.launch_default_for_uri(BUY_ME_A_COFFEE_URL, null);
+        } catch (e) {
+            this._notifyError(`Couldn't open link: ${e.message}`);
         }
     }
 
