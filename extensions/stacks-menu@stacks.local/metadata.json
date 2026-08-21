@@ -1,0 +1,7 @@
+{
+    "uuid": "stacks-menu@stacks.local",
+    "name": "Stacks Menu",
+    "description": "Top bar menu for creating and managing folder stacks pinned to the dock.",
+    "shell-version": ["50"],
+    "url": ""
+}

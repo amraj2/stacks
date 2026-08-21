@@ -1,0 +1,7 @@
+{
+    "uuid": "stacks-positioner@stacks.local",
+    "name": "Stacks Positioner",
+    "description": "Positions stacks folder-popup windows above the dock instead of leaving them at Mutter's default placement.",
+    "shell-version": ["50"],
+    "url": ""
+}

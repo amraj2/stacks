@@ -52,6 +52,12 @@ def cmd_popup(args: argparse.Namespace) -> int:
     return popup.run(args.stack_id)
 
 
+def cmd_pick_folder(_args: argparse.Namespace) -> int:
+    from . import picker
+
+    return picker.pick_and_add()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="stacks", description="Docked folder stacks for Linux")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -71,6 +77,9 @@ def main(argv: list[str] | None = None) -> int:
     p_popup = sub.add_parser("popup", help=argparse.SUPPRESS)
     p_popup.add_argument("stack_id")
     p_popup.set_defaults(func=cmd_popup)
+
+    p_pick = sub.add_parser("_pick-folder", help=argparse.SUPPRESS)
+    p_pick.set_defaults(func=cmd_pick_folder)
 
     args = parser.parse_args(argv)
     return args.func(args)
