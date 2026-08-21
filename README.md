@@ -24,36 +24,31 @@ step.
 ## Setup
 
 ```bash
-python3 -m venv --system-site-packages .venv
-.venv/bin/python -m pip install -e .
+./install.sh
 ```
 
-`--system-site-packages` is required so the venv can see the system's GTK4 /
-PyGObject bindings (`python3-gi`), which aren't pip-installable.
+This creates the venv with `--system-site-packages` (required so it can see
+the system's GTK4 / PyGObject bindings, `python3-gi`, which aren't
+pip-installable), installs the package into it, and copies+enables both
+GNOME Shell extensions (`stacks-positioner`, `stacks-menu`). Extension
+enabling is done by writing the `enabled-extensions` gsettings key directly
+rather than via `gnome-extensions enable`, since that command refuses UUIDs
+the running Shell process hasn't scanned yet — writing the key up front
+means a brand-new extension just activates itself the next time Shell
+starts, with no command left to run afterward.
+
+If this is the first time installing the extensions, **log out and back
+in once** — GNOME Shell only discovers brand-new extension UUIDs at
+session start. Re-running `install.sh` later (e.g. after a `git pull`) just
+refreshes the files in place; no logout needed unless a new UUID is added.
 
 Install the GTK4 layer-shell bindings (used automatically on wlroots
 compositors like Sway/Hyprland; on GNOME/Mutter, which doesn't implement the
 layer-shell protocol, the app falls back to a plain window and the
-positioner extension below handles placement instead):
+positioner extension handles placement instead):
 
 ```bash
 sudo apt install -y gir1.2-gtk4layershell-1.0
-```
-
-Install and enable the positioner and menu extensions:
-
-```bash
-for ext in stacks-positioner stacks-menu; do
-  cp -r "extensions/$ext@stacks.local" ~/.local/share/gnome-shell/extensions/
-done
-```
-
-Then **log out and back in** (GNOME Shell only discovers brand-new extension
-UUIDs at session start — this is a one-time step per machine), and run:
-
-```bash
-gnome-extensions enable stacks-positioner@stacks.local
-gnome-extensions enable stacks-menu@stacks.local
 ```
 
 Note for future development on the extension itself: GNOME Shell caches the
