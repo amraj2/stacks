@@ -1,0 +1,13 @@
+README.md
+pyproject.toml
+stacks/__init__.py
+stacks/__main__.py
+stacks/cli.py
+stacks/config.py
+stacks/dock.py
+stacks/popup.py
+stacks.egg-info/PKG-INFO
+stacks.egg-info/SOURCES.txt
+stacks.egg-info/dependency_links.txt
+stacks.egg-info/entry_points.txt
+stacks.egg-info/top_level.txt

@@ -1,0 +1,2 @@
+[console_scripts]
+stacks = stacks.cli:main
