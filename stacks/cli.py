@@ -30,6 +30,7 @@ def cmd_rm(args: argparse.Namespace) -> int:
         print(f"error: {e}", file=sys.stderr)
         return 1
 
+    dock.quit_running_instance(stack.id)
     dock.unpin_from_dock(stack.id)
     dock.remove_desktop_entry(stack.id)
     print(f"Removed '{stack.name}' ({stack.id})")
@@ -50,6 +51,33 @@ def cmd_popup(args: argparse.Namespace) -> int:
     from . import popup
 
     return popup.run(args.stack_id)
+
+
+def cmd_pin(args: argparse.Namespace) -> int:
+    stacks = config.load()
+    stack = config.find_by_id(stacks, args.stack_id)
+    if stack is None:
+        print(f"error: no stack named '{args.stack_id}' (see: stacks list)", file=sys.stderr)
+        return 1
+
+    dock.write_desktop_entry(stack)
+    if dock.pin_to_dock(stack.id):
+        print(f"Pinned '{stack.name}' to the Ubuntu Dock.")
+    else:
+        print("Could not pin automatically (gsettings not found); drag the launcher"
+              " from your Applications grid onto the dock instead.")
+    return 0
+
+
+def cmd_sort(args: argparse.Namespace) -> int:
+    try:
+        stack = config.set_sort(args.stack_id, args.mode)
+    except (KeyError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+
+    print(f"Sort for '{stack.name}' set to {stack.sort}")
+    return 0
 
 
 def cmd_pick_folder(_args: argparse.Namespace) -> int:
@@ -80,6 +108,15 @@ def main(argv: list[str] | None = None) -> int:
 
     p_pick = sub.add_parser("_pick-folder", help=argparse.SUPPRESS)
     p_pick.set_defaults(func=cmd_pick_folder)
+
+    p_pin = sub.add_parser("pin", help=argparse.SUPPRESS)
+    p_pin.add_argument("stack_id")
+    p_pin.set_defaults(func=cmd_pin)
+
+    p_sort = sub.add_parser("sort", help=argparse.SUPPRESS)
+    p_sort.add_argument("stack_id")
+    p_sort.add_argument("mode", choices=sorted(config.VALID_SORTS))
+    p_sort.set_defaults(func=cmd_sort)
 
     args = parser.parse_args(argv)
     return args.func(args)

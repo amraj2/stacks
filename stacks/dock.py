@@ -1,6 +1,7 @@
 """Generates .desktop launchers and pins/unpins them in the Ubuntu Dock."""
 
 import ast
+import re
 import shutil
 import subprocess
 import sys
@@ -74,6 +75,25 @@ def _set_favorite_apps(apps: list[str]) -> None:
     subprocess.run(["gsettings", "set", "org.gnome.shell", "favorite-apps", value], check=True)
 
 
+def _dash_to_dock_available() -> bool:
+    if not shutil.which("gsettings"):
+        return False
+    result = subprocess.run(["gsettings", "list-schemas"], check=True, capture_output=True, text=True)
+    return "org.gnome.shell.extensions.dash-to-dock" in result.stdout.split()
+
+
+def _enable_click_to_minimize() -> None:
+    # Ubuntu Dock's default click-action ("focus-or-appspread") just refocuses an
+    # already-focused window, so clicking a pinned stack's icon a second time can't
+    # minimize its popup. "minimize" makes that second click close it. This is a
+    # global Dock preference (applies to every pinned app, not just stacks).
+    if _dash_to_dock_available():
+        subprocess.run(
+            ["gsettings", "set", "org.gnome.shell.extensions.dash-to-dock", "click-action", "minimize"],
+            check=True,
+        )
+
+
 def pin_to_dock(stack_id: str) -> bool:
     if not shutil.which("gsettings"):
         return False
@@ -82,7 +102,18 @@ def pin_to_dock(stack_id: str) -> bool:
     if did not in apps:
         apps.append(did)
         _set_favorite_apps(apps)
+    _enable_click_to_minimize()
     return True
+
+
+def quit_running_instance(stack_id: str) -> None:
+    # A stack's popup runs as `stacks popup <id>` (or `python -m stacks popup <id>`
+    # from the .desktop launcher). Removing the stack shouldn't leave that window
+    # and process dangling in the dock as an unpinned running app -- match on the
+    # trailing "popup <id>" so we only ever hit that stack's own process.
+    if not shutil.which("pkill"):
+        return
+    subprocess.run(["pkill", "-f", rf"stacks popup {re.escape(stack_id)}$"], check=False)
 
 
 def unpin_from_dock(stack_id: str) -> bool:

@@ -5,6 +5,7 @@ stacks/__main__.py
 stacks/cli.py
 stacks/config.py
 stacks/dock.py
+stacks/picker.py
 stacks/popup.py
 stacks.egg-info/PKG-INFO
 stacks.egg-info/SOURCES.txt

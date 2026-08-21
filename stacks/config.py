@@ -9,6 +9,8 @@ from pathlib import Path
 CONFIG_DIR = Path.home() / ".config" / "stacks"
 CONFIG_FILE = CONFIG_DIR / "stacks.json"
 
+VALID_SORTS = {"name_asc", "name_desc", "date_created", "date_modified"}
+
 
 @dataclass
 class Stack:
@@ -16,6 +18,7 @@ class Stack:
     name: str
     path: str
     display: str = "list"  # list | grid | fan
+    sort: str = "name_asc"  # name_asc | name_desc | date_created | date_modified
 
 
 def _slugify(name: str) -> str:
@@ -77,4 +80,16 @@ def remove(id_or_name: str) -> Stack:
     if stack is None:
         raise KeyError(f"no stack named '{id_or_name}' (see: stacks list)")
     save([s for s in stacks if s.id != stack.id])
+    return stack
+
+
+def set_sort(id_or_name: str, mode: str) -> Stack:
+    if mode not in VALID_SORTS:
+        raise ValueError(f"invalid sort mode '{mode}' (expected one of: {', '.join(sorted(VALID_SORTS))})")
+    stacks = load()
+    stack = find_by_id(stacks, id_or_name)
+    if stack is None:
+        raise KeyError(f"no stack named '{id_or_name}' (see: stacks list)")
+    stack.sort = mode
+    save(stacks)
     return stack
