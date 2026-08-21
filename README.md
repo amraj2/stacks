@@ -16,10 +16,18 @@ only available to privileged Shell code, not sandboxed Wayland clients —
 instead of leaving it at Mutter's default (centered) placement.
 
 A second extension (`stacks-menu`) adds a folder icon to the top bar with a
-dropdown for managing stacks: click a stack to open it, click the × to
-remove it, or "Add Folder…" to pick a new one (via a native GTK4 folder
-chooser spawned as `stacks _pick-folder`) and pin it to the dock in one
-step.
+dropdown for managing stacks. Each stack is a submenu: "Add to Dock" pins
+it, "Sort" switches between name (ascending/descending), date added, and
+date created, and "Delete" removes it. "Add Folder…" picks a new folder
+(via a native GTK4 folder chooser spawned as `stacks _pick-folder`) and
+pins it to the dock in one step. Opening a stack itself happens from its
+dock icon, not from this menu.
+
+Right-clicking an entry in the popup opens a context menu with the usual
+file-manager operations: open / open with…, cut, copy, move to…, copy
+to…, rename, compress, set as background (images), email, move to the
+Rubbish Bin, and properties. Entries can also be dragged out of the popup
+onto the desktop or into other apps.
 
 ## Setup
 
@@ -61,11 +69,18 @@ reload the code — only a fresh login (new Shell process) does.
 ```bash
 .venv/bin/stacks add ~/Downloads   # pins a Downloads stack to the dock
 .venv/bin/stacks list              # show tracked folders
+.venv/bin/stacks pin downloads     # (re)pin to the dock
+.venv/bin/stacks sort downloads name_desc   # name_asc | name_desc | date_created | date_modified
 .venv/bin/stacks rm downloads      # unpin and stop tracking
 ```
 
 ## Status
 
-MVP: CLI management, dock pinning, click-to-browse popup, click-anchored
-positioning. Not yet built: composite "stack" icons (folder + content
-thumbnails), grid/fan display modes, live folder-change updates, packaging.
+CLI management, dock pinning, click-to-browse popup, click-anchored
+positioning, per-stack sort order, and a right-click context menu in the
+popup (open/open with, cut/copy/move/rename, compress, set as background,
+email, trash, properties) with drag-and-drop out of the popup. Removing a
+stack also kills its running popup so it doesn't linger in the dock.
+
+Not yet built: composite "stack" icons (folder + content thumbnails),
+grid/fan display modes, live folder-change updates, packaging.
