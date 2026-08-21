@@ -1,0 +1,12 @@
+#!/usr/bin/make -f
+
+export PYBUILD_NAME=stacks
+
+%:
+	dh $@ --with python3 --buildsystem=pybuild
+
+override_dh_auto_install:
+	dh_auto_install
+	mkdir -p debian/stacks/usr/share/gnome-shell/extensions
+	cp -r extensions/stacks-positioner@stacks.local debian/stacks/usr/share/gnome-shell/extensions/
+	cp -r extensions/stacks-menu@stacks.local debian/stacks/usr/share/gnome-shell/extensions/

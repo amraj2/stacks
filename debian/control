@@ -1,0 +1,31 @@
+Source: stacks
+Section: gnome
+Priority: optional
+Maintainer: Amraj Bassi <amraj.bassi@googlemail.com>
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               pybuild-plugin-pyproject,
+               python3-all,
+               python3-setuptools,
+Standards-Version: 4.6.2
+Homepage: https://github.com/amraj2/stacks
+Rules-Requires-Root: no
+
+Package: stacks
+Architecture: all
+Depends: ${python3:Depends},
+         ${misc:Depends},
+         gir1.2-gtk-4.0,
+         python3-gi,
+Recommends: gir1.2-gtk4layershell-1.0,
+            gnome-shell-extension-manager,
+Description: Docked folder stacks for GNOME
+ stacks pins a folder to the Ubuntu Dock; clicking it pops up the
+ folder's contents in a small GTK4 browser, similar to macOS Stacks,
+ with click-to-descend into subfolders and a right-click file-manager
+ context menu (open, cut/copy/move, rename, compress, trash, etc.).
+ .
+ Includes two GNOME Shell extensions: one that anchors the popup at
+ the actual click position, and a top-bar menu for managing tracked
+ stacks (pin, sort order, delete). Extensions must be enabled once
+ after install via the Extensions/Extension Manager app.

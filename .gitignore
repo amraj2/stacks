@@ -1,0 +1,13 @@
+.venv/
+build/
+.pybuild/
+dist/
+
+# Debian package build output (dpkg-buildpackage / debuild)
+debian/.debhelper/
+debian/stacks/
+debian/debhelper-build-stamp
+debian/files
+debian/*.debhelper
+debian/*.debhelper.log
+debian/*.substvars
