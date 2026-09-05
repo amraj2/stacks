@@ -37,6 +37,15 @@ onto the desktop or into other apps.
 
 ## Setup
 
+### From the PPA
+
+```bash
+sudo add-apt-repository ppa:amrajbassi/stacks
+sudo apt update
+sudo apt install stacks
+stacks setup
+```
+
 ### From a .deb
 
 Grab the `.deb` from the [releases page](https://github.com/amraj2/stacks/releases),
