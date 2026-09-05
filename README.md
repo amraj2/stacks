@@ -31,19 +31,43 @@ onto the desktop or into other apps.
 
 ## Setup
 
+### From a .deb
+
+Grab the `.deb` from the [releases page](https://github.com/amraj2/stacks/releases),
+then:
+
 ```bash
-./install.sh
+sudo apt install ./stacks_*.deb
+stacks setup
 ```
+
+`stacks setup` enables the two bundled GNOME Shell extensions (apt's
+postinst can't do this itself — it runs as root, with no access to your
+login session's gsettings). If it reports anything newly enabled, **log
+out and back in once** — GNOME Shell only discovers brand-new extension
+UUIDs at session start. Re-running it later is harmless; it's a no-op once
+the extensions are already enabled.
+
+### From source
+
+```bash
+git clone https://github.com/amraj2/stacks.git
+cd stacks
+make install
+```
+
+(`make install` just runs `./install.sh`, which you can also run directly.)
 
 This creates the venv with `--system-site-packages` (required so it can see
 the system's GTK4 / PyGObject bindings, `python3-gi`, which aren't
-pip-installable), installs the package into it, and copies+enables both
-GNOME Shell extensions (`stacks-positioner`, `stacks-menu`). Extension
-enabling is done by writing the `enabled-extensions` gsettings key directly
-rather than via `gnome-extensions enable`, since that command refuses UUIDs
-the running Shell process hasn't scanned yet — writing the key up front
-means a brand-new extension just activates itself the next time Shell
-starts, with no command left to run afterward.
+pip-installable), installs the package into it, copies both GNOME Shell
+extensions (`stacks-positioner`, `stacks-menu`) into place, and runs
+`stacks setup` to enable them. Extension enabling is done by writing the
+`enabled-extensions` gsettings key directly rather than via
+`gnome-extensions enable`, since that command refuses UUIDs the running
+Shell process hasn't scanned yet — writing the key up front means a
+brand-new extension just activates itself the next time Shell starts, with
+no command left to run afterward.
 
 If this is the first time installing the extensions, **log out and back
 in once** — GNOME Shell only discovers brand-new extension UUIDs at

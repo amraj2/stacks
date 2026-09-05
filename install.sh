@@ -26,38 +26,7 @@ for ext_dir in "$REPO_ROOT"/extensions/*/; do
 done
 
 echo "==> Enabling extensions"
-# `gnome-extensions enable` refuses UUIDs the running Shell process hasn't
-# scanned yet (fresh installs), so write the enabled-extensions gsettings
-# key directly instead -- the same thing `enable` does, minus that check.
-# GNOME Shell reads this list at every login, so a brand-new extension just
-# activates itself the first time it's discovered; no command to re-run.
-python3 - "$EXT_DEST"/*/ <<'PYEOF'
-import ast
-import subprocess
-import sys
-from pathlib import Path
-
-uuids = [Path(p).name for p in sys.argv[1:]]
-
-current = subprocess.run(
-    ["gsettings", "get", "org.gnome.shell", "enabled-extensions"],
-    check=True, capture_output=True, text=True,
-).stdout.strip()
-enabled = list(ast.literal_eval(current))
-
-changed = False
-for uuid in uuids:
-    if uuid not in enabled:
-        enabled.append(uuid)
-        changed = True
-
-if changed:
-    value = "[" + ", ".join("'" + u.replace("'", "\\'") + "'" for u in enabled) + "]"
-    subprocess.run(["gsettings", "set", "org.gnome.shell", "enabled-extensions", value], check=True)
-    print("    enabled-extensions updated")
-else:
-    print("    already enabled")
-PYEOF
+"$REPO_ROOT/.venv/bin/stacks" setup
 
 echo
 echo "Setup complete."

@@ -1,7 +1,7 @@
 import argparse
 import sys
 
-from . import config, dock
+from . import config, dock, extensions
 
 
 def cmd_add(args: argparse.Namespace) -> int:
@@ -86,6 +86,17 @@ def cmd_pick_folder(_args: argparse.Namespace) -> int:
     return picker.pick_and_add()
 
 
+def cmd_setup(_args: argparse.Namespace) -> int:
+    newly_enabled = extensions.enable()
+    if newly_enabled:
+        print("Enabled: " + ", ".join(newly_enabled))
+        print("Log out and back in once -- GNOME Shell only discovers")
+        print("brand-new extension UUIDs at session start.")
+    else:
+        print("Nothing to do (extensions already enabled, or not found).")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="stacks", description="Docked folder stacks for Linux")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -117,6 +128,11 @@ def main(argv: list[str] | None = None) -> int:
     p_sort.add_argument("stack_id")
     p_sort.add_argument("mode", choices=sorted(config.VALID_SORTS))
     p_sort.set_defaults(func=cmd_sort)
+
+    p_setup = sub.add_parser(
+        "setup", help="Enable the stacks-positioner/stacks-menu GNOME Shell extensions"
+    )
+    p_setup.set_defaults(func=cmd_setup)
 
     args = parser.parse_args(argv)
     return args.func(args)

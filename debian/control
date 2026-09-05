@@ -18,7 +18,6 @@ Depends: ${python3:Depends},
          gir1.2-gtk-4.0,
          python3-gi,
 Recommends: gir1.2-gtk4layershell-1.0,
-            gnome-shell-extension-manager,
 Description: Docked folder stacks for GNOME
  stacks pins a folder to the Ubuntu Dock; clicking it pops up the
  folder's contents in a small GTK4 browser, similar to macOS Stacks,
@@ -27,5 +26,5 @@ Description: Docked folder stacks for GNOME
  .
  Includes two GNOME Shell extensions: one that anchors the popup at
  the actual click position, and a top-bar menu for managing tracked
- stacks (pin, sort order, delete). Extensions must be enabled once
- after install via the Extensions/Extension Manager app.
+ stacks (pin, sort order, delete). After install, run `stacks setup`
+ once to enable them, then log out and back in.

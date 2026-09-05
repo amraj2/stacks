@@ -1,3 +1,11 @@
+stacks (0.1.2) noble; urgency=medium
+
+  * Add `stacks setup` to enable the bundled GNOME Shell extensions after a
+    .deb install, since apt's postinst has no access to the login session's
+    gsettings to do it automatically.
+
+ -- Amraj Bassi <amraj.bassi@googlemail.com>  Sat, 05 Sep 2026 09:30:00 +0100
+
 stacks (0.1.1) noble; urgency=medium
 
   * stacks-menu: add a "Buy Me a Coffee" link to the top-bar menu.
