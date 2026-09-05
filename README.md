@@ -3,12 +3,16 @@
 Docked folder stacks for Linux (Ubuntu/GNOME). Pin a folder to the Ubuntu
 Dock; clicking it pops up its contents, similar to macOS Stacks.
 
+![Dock icon with tooltip](screenshots/dock.png)
+
 ## How it works
 
 The Ubuntu Dock only launches `.desktop` entries, so `stacks` generates one
 per tracked folder and pins it via `gsettings`. Clicking the icon runs a
 small GTK4 app that lists the folder's contents in a popup, with
 click-to-descend into subfolders and a back button.
+
+![Stack popup listing folder contents](screenshots/popup.png)
 
 A companion GNOME Shell extension (`stacks-positioner`) anchors the popup at
 the actual click position — captured via `global.get_pointer()`, which is
@@ -22,6 +26,8 @@ date created, and "Delete" removes it. "Add Folder…" picks a new folder
 (via a native GTK4 folder chooser spawned as `stacks _pick-folder`) and
 pins it to the dock in one step. Opening a stack itself happens from its
 dock icon, not from this menu.
+
+![Top-bar stacks menu](screenshots/top-bar-menu.png)
 
 Right-clicking an entry in the popup opens a context menu with the usual
 file-manager operations: open / open with…, cut, copy, move to…, copy
