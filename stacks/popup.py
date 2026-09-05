@@ -103,7 +103,10 @@ def _sorted_entries(directory: Path, mode: str) -> list[Path]:
 
     # Folders are always grouped first (regardless of sort mode); the chosen
     # mode only orders entries within each group. Date modes sort oldest ->
-    # newest so the newest item lands at the bottom of the list.
+    # newest so the newest item lands at the bottom of the list -- the
+    # popup opens scrolled to the bottom for these modes (see
+    # BOTTOM_WEIGHTED_SORTS) so the newest item is what's immediately
+    # visible.
     if mode == "name_desc":
         dirs.sort(key=name_key, reverse=True)
         files.sort(key=name_key, reverse=True)
@@ -118,6 +121,13 @@ def _sorted_entries(directory: Path, mode: str) -> list[Path]:
         files.sort(key=name_key)
 
     return dirs + files
+
+
+# Sort modes whose newest/most-relevant entry lands at the end of the list
+# (see _sorted_entries) -- the popup opens scrolled to the bottom for these
+# so that entry is visible without scrolling, rather than the alphabetically
+# top-down modes where starting at the top matches reading order.
+BOTTOM_WEIGHTED_SORTS = {"date_created", "date_modified"}
 
 
 def _icon_for_file(path: Path) -> str:
@@ -178,14 +188,14 @@ class StackWindow(Gtk.ApplicationWindow):
         root.append(header)
         root.append(Gtk.Separator())
 
-        scroller = Gtk.ScrolledWindow(vexpand=True)
-        scroller.set_propagate_natural_height(True)
-        scroller.set_max_content_height(self._max_list_height)
+        self.scroller = Gtk.ScrolledWindow(vexpand=True)
+        self.scroller.set_propagate_natural_height(True)
+        self.scroller.set_max_content_height(self._max_list_height)
         self.listbox = Gtk.ListBox()
         self.listbox.set_selection_mode(Gtk.SelectionMode.NONE)
         self.listbox.connect("row-activated", self._on_row_activated)
-        scroller.set_child(self.listbox)
-        root.append(scroller)
+        self.scroller.set_child(self.listbox)
+        root.append(self.scroller)
 
         key_controller = Gtk.EventControllerKey()
         key_controller.connect("key-pressed", self._on_key)
@@ -369,6 +379,22 @@ class StackWindow(Gtk.ApplicationWindow):
             box.add_controller(right_click)
 
             self.listbox.append(row)
+
+        if self.stack_entry.sort in BOTTOM_WEIGHTED_SORTS:
+            self._scroll_to_bottom()
+
+    def _scroll_to_bottom(self) -> None:
+        adjustment = self.scroller.get_vadjustment()
+
+        # The adjustment's upper bound isn't updated until GTK processes the
+        # resize triggered by the rows just appended, so jumping to it here
+        # would use the stale (pre-population) value. Defer one main-loop
+        # turn so the scroller has settled on its new content size first.
+        def _jump():
+            adjustment.set_value(adjustment.get_upper() - adjustment.get_page_size())
+            return GLib.SOURCE_REMOVE
+
+        GLib.idle_add(_jump)
 
     def _on_row_activated(self, _listbox, row):
         target = getattr(row, "stacks_path", None)
