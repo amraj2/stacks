@@ -257,6 +257,12 @@ class StackWindow(Gtk.ApplicationWindow):
         self._was_active = False
         self.connect("notify::is-active", self._on_active_changed)
 
+        # Live-updates the listing when files are added/removed/renamed
+        # from outside the popup (a file manager, another app, a terminal
+        # `cp`). Re-armed for whatever directory is currently shown -- see
+        # _watch_directory, called from _populate.
+        self._dir_monitor: Gio.FileMonitor | None = None
+
         # GTK4 exposes a real minimized state via the surface (Gdk.Toplevel's
         # "state" gains MINIMIZED once mapped), unlike the old is-active-only
         # detection above. Dash-to-Dock's "minimize" click-action drives this
@@ -328,8 +334,41 @@ class StackWindow(Gtk.ApplicationWindow):
             print(f"stacks: {error}", file=sys.stderr)
         return imported_any or not errors
 
+    def _watch_directory(self, directory: Path) -> None:
+        if self._dir_monitor is not None:
+            self._dir_monitor.cancel()
+            self._dir_monitor = None
+        gfile = Gio.File.new_for_path(str(directory))
+        try:
+            monitor = gfile.monitor_directory(Gio.FileMonitorFlags.NONE, None)
+        except GLib.Error as exc:
+            print(f"stacks: {exc}", file=sys.stderr)
+            return
+        monitor.connect("changed", self._on_dir_changed)
+        self._dir_monitor = monitor
+
+    # Events worth a repaint. Plain CHANGED is excluded because it fires
+    # repeatedly while a file is still being written; GFileMonitor coalesces
+    # those into a single CHANGES_DONE_HINT once the write settles, which is
+    # what we act on instead.
+    _REFRESH_EVENTS = frozenset(
+        {
+            Gio.FileMonitorEvent.CREATED,
+            Gio.FileMonitorEvent.DELETED,
+            Gio.FileMonitorEvent.MOVED_IN,
+            Gio.FileMonitorEvent.MOVED_OUT,
+            Gio.FileMonitorEvent.RENAMED,
+            Gio.FileMonitorEvent.CHANGES_DONE_HINT,
+        }
+    )
+
+    def _on_dir_changed(self, _monitor, _file, _other_file, event_type):
+        if event_type in self._REFRESH_EVENTS:
+            self._populate(self.current_dir)
+
     def _populate(self, directory: Path) -> None:
         self.current_dir = directory
+        self._watch_directory(directory)
         label = self.stack_entry.name if directory == self.root_dir else directory.name
         self.path_label.set_label(label)
         self.back_btn.set_sensitive(directory != self.root_dir)
