@@ -61,6 +61,17 @@ export default class StacksPositionerExtension extends Extension {
                 place();
                 return GLib.SOURCE_REMOVE;
             });
+
+            // Navigating into a subfolder can make the popup's content --
+            // and so its window height -- grow well after this initial
+            // placement (e.g. a short root listing vs. a long subfolder).
+            // GTK grows the surface downward from its current top-left,
+            // which without re-anchoring pushes the extra height behind
+            // the dock instead of upward into free space. Re-run placement
+            // on every later resize so the bottom edge stays pinned above
+            // the click point.
+            const sizeChangedId = window.connect('size-changed', place);
+            window.connect('unmanaged', () => window.disconnect(sizeChangedId));
         });
     }
 }

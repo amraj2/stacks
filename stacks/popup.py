@@ -389,38 +389,49 @@ class StackWindow(Gtk.ApplicationWindow):
             empty_label.set_margin_start(8)
             row.set_child(empty_label)
             self.listbox.append(row)
-            return
+        else:
+            for entry_path in entries:
+                row = Gtk.ListBoxRow()
+                row.stacks_path = entry_path
+                box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+                box.set_margin_top(6)
+                box.set_margin_bottom(6)
+                box.set_margin_start(8)
+                box.set_margin_end(8)
+                icon_name = "folder" if entry_path.is_dir() else _icon_for_file(entry_path)
+                box.append(Gtk.Image.new_from_icon_name(icon_name))
+                item_label = Gtk.Label(label=entry_path.name, xalign=0, hexpand=True)
+                item_label.set_ellipsize(3)  # Pango.EllipsizeMode.END
+                box.append(item_label)
+                row.set_child(box)
 
-        for entry_path in entries:
-            row = Gtk.ListBoxRow()
-            row.stacks_path = entry_path
-            box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            box.set_margin_top(6)
-            box.set_margin_bottom(6)
-            box.set_margin_start(8)
-            box.set_margin_end(8)
-            icon_name = "folder" if entry_path.is_dir() else _icon_for_file(entry_path)
-            box.append(Gtk.Image.new_from_icon_name(icon_name))
-            item_label = Gtk.Label(label=entry_path.name, xalign=0, hexpand=True)
-            item_label.set_ellipsize(3)  # Pango.EllipsizeMode.END
-            box.append(item_label)
-            row.set_child(box)
+                drag_source = Gtk.DragSource()
+                drag_source.set_actions(Gdk.DragAction.COPY | Gdk.DragAction.MOVE)
+                drag_source.connect("prepare", self._on_drag_prepare, entry_path)
+                drag_source.connect("drag-begin", self._on_drag_begin)
+                drag_source.connect("drag-end", self._on_drag_end, entry_path)
+                box.add_controller(drag_source)
 
-            drag_source = Gtk.DragSource()
-            drag_source.set_actions(Gdk.DragAction.COPY | Gdk.DragAction.MOVE)
-            drag_source.connect("prepare", self._on_drag_prepare, entry_path)
-            drag_source.connect("drag-begin", self._on_drag_begin)
-            drag_source.connect("drag-end", self._on_drag_end, entry_path)
-            box.add_controller(drag_source)
+                right_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
+                right_click.connect("pressed", self._on_row_right_click, entry_path)
+                box.add_controller(right_click)
 
-            right_click = Gtk.GestureClick(button=Gdk.BUTTON_SECONDARY)
-            right_click.connect("pressed", self._on_row_right_click, entry_path)
-            box.add_controller(right_click)
+                self.listbox.append(row)
 
-            self.listbox.append(row)
+            if self.stack_entry.sort in BOTTOM_WEIGHTED_SORTS:
+                self._scroll_to_bottom()
 
-        if self.stack_entry.sort in BOTTOM_WEIGHTED_SORTS:
-            self._scroll_to_bottom()
+        # _populate() rebuilds rows in place on the already-mapped window
+        # (see _activate_entry) rather than opening a fresh one. GTK does
+        # not renegotiate an already-shown toplevel's surface size just
+        # because a descendant's rows changed -- queue_resize() alone is a
+        # no-op here (verified: the surface stays frozen at its original
+        # size). Measuring the content's natural height ourselves and
+        # passing it to set_default_size() is what actually makes the
+        # surface grow or shrink to fit the new listing (capped at
+        # _max_list_height via the scroller's max-content-height).
+        _, natural_height, _, _ = self.get_child().measure(Gtk.Orientation.VERTICAL, -1)
+        self.set_default_size(320, natural_height)
 
     def _scroll_to_bottom(self) -> None:
         adjustment = self.scroller.get_vadjustment()
