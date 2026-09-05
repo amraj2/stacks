@@ -1,0 +1,7 @@
+tar-ignore = ".git"
+tar-ignore = ".venv"
+tar-ignore = "build"
+tar-ignore = ".pybuild"
+tar-ignore = "dist"
+tar-ignore = "*.egg-info"
+tar-ignore = "__pycache__"
