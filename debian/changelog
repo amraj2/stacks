@@ -1,3 +1,11 @@
+stacks (0.1.5) noble; urgency=medium
+
+  * Declare GNOME Shell 51 (Ubuntu 26.10) support in both extensions'
+    metadata.json; previously Shell flagged them "out of date" and
+    refused to load them.
+
+ -- Amraj Bassi <amraj.bassi@googlemail.com>  Sun, 18 Oct 2026 21:10:00 +0100
+
 stacks (0.1.4) noble; urgency=medium
 
   * Fix folder-stack popup not resizing to fit longer subfolder listings
